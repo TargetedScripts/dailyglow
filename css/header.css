@@ -1,0 +1,58 @@
+/*
+ * File: css/header.css
+ * Fungsi: Styling header atas (sapaan dinamis & tombol aksi kanan) DailyGlow
+ * Terhubung ke: index.html, css/base.css, js/auth.js
+ */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  padding: 0 4px;
+}
+
+.greeting-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--teal-dark);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coral);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.greeting-sub {
+  margin: 2px 0 0 18px;
+  font-size: 12px;
+  color: var(--teal);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tiny-btn {
+  border: none;
+  background: none;
+  color: var(--teal);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
