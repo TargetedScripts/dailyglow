@@ -1,0 +1,71 @@
+/*
+ * File: css/track.css
+ * Fungsi: Styling modal + Track (SVG Growing Tree & grid 365 hari) DailyGlow
+ * Terhubung ke: index.html, css/base.css, js/track.js
+ */
+
+.track-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 14px;
+  overflow: hidden;
+  min-height: 280px;
+}
+
+.tree-panel {
+  background: var(--cream-soft);
+  border: 1px solid var(--amber);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tree-counter {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--teal-dark);
+  text-align: center;
+}
+
+.grid-panel {
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 10px;
+  overflow: auto;
+}
+
+.year-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hg-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hg-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--teal-dark);
+}
+
+.hg-cells {
+  display: grid;
+  grid-template-columns: repeat(37, 8px);
+  gap: 2px;
+}
+
+.hg-cell {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 91, 106, 0.14);
+  background: transparent;
+}
