@@ -12,10 +12,19 @@ DG.enterApp = function () {
   DG.renderReflection();
   DG.initHabits();
   DG.initTracker();
-  DG.renderCalendar();
+
+  if (typeof DG.fetchCalendarEvents === 'function') {
+    DG.fetchCalendarEvents();
+  } else {
+    DG.renderCalendar();
+  }
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (typeof DG.initFirebase === 'function') {
+    DG.initFirebase();
+  }
+
   const shiftBtn = document.getElementById('shiftBadge');
   shiftBtn.textContent = `● ${DG.SHIFTS[DG.state.shiftIdx]}`;
   shiftBtn.onclick = () => {
