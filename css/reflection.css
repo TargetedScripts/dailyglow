@@ -1,0 +1,117 @@
+/*
+ * File: css/reflection.css
+ * Fungsi: Styling kartu Daily Reflection (ukuran font mengisi box) DailyGlow
+ * Terhubung ke: index.html, css/base.css, js/reflection.js
+ */
+
+.reflection-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ref-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.ref-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ref-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--red);
+  color: #FFFFFF;
+}
+
+.ref-source,
+.ref-date {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.ref-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ref-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--coral);
+  letter-spacing: 0.06em;
+}
+
+.ref-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--teal-dark);
+}
+
+.scripture-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--cream-soft);
+  border: 1px solid var(--amber);
+  font-size: 13px;
+}
+
+.sc-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--coral);
+}
+
+.sc-ref {
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.sc-text {
+  font-style: italic;
+  color: var(--teal);
+  margin-top: 2px;
+}
+
+.ref-body p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--teal-dark);
+}
+
+.question-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--teal-soft);
+  border: 1px solid rgba(0, 125, 146, 0.25);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--teal-dark);
+}
+
+.q-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--teal);
+  margin-bottom: 3px;
+}
