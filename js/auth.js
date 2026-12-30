@@ -1,7 +1,7 @@
 /*
  * File: js/auth.js
- * Fungsi: Login Gate, Sign Out, pemilih gaya sapaan & greeting dinamis DailyGlow
- * Terhubung ke: index.html, css/login.css, css/header.css, js/config.js
+ * Fungsi: Login Gate (Firebase Google Sign-In + fallback lokal), Sign Out & greeting dinamis DailyGlow
+ * Terhubung ke: index.html, css/login.css, css/header.css, js/config.js, js/firebase.js
  */
 
 DG.COMPLIMENTS = {
@@ -57,14 +57,49 @@ DG.initAuth = function (onLoginSuccess) {
     };
   });
 
-  document.getElementById('googleLoginBtn').onclick = () => {
-    const name = document.getElementById('loginName').value.trim() || 'Tedy';
-    DG.state.user = { name, style: DG.state.selectedStyle };
+  document.getElementById('googleLoginBtn').onclick = async () => {
+    const fallbackName = document.getElementById('loginName').value.trim() || 'Tedy';
+    const style = DG.state.selectedStyle || 'gentleman';
+
+    // Gunakan Firebase Google Sign-In jika sudah dikonfigurasi
+    if (DG.auth && window.firebase && firebase.auth.GoogleAuthProvider) {
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        const result = await DG.auth.signInWithPopup(provider);
+        const u = result.user;
+        const firstName = (u.displayName || fallbackName).split(' ')[0];
+
+        DG.state.user = {
+          uid: u.uid,
+          email: u.email,
+          name: document.getElementById('loginName').value.trim() || firstName,
+          style
+        };
+        if (typeof DG.loadHabitsFromCloud === 'function') {
+          await DG.loadHabitsFromCloud();
+        }
+        DG.save();
+        onLoginSuccess();
+        return;
+      } catch (e) {
+        console.warn('Google Sign-In dibatalkan/gagal, fallback lokal:', e.message);
+      }
+    }
+
+    // Fallback mode lokal (jika Firebase belum diisi atau popup ditutup)
+    DG.state.user = { name: fallbackName, style };
     DG.save();
     onLoginSuccess();
   };
 
-  document.getElementById('logoutBtn').onclick = () => {
+  document.getElementById('logoutBtn').onclick = async () => {
+    if (DG.auth && DG.auth.currentUser) {
+      try {
+        await DG.auth.signOut();
+      } catch (e) {
+        console.warn('Sign out Firebase gagal:', e);
+      }
+    }
     DG.state.user = null;
     localStorage.removeItem('dg_user');
     document.getElementById('appScreen').classList.add('hidden');
