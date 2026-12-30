@@ -1,0 +1,82 @@
+/*
+ * File: css/login.css
+ * Fungsi: Styling layar Login Google & pemilih gaya sapaan DailyGlow
+ * Terhubung ke: index.html, css/base.css, js/auth.js
+ */
+
+.login-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #F5F2CF 0%, #FBF9EB 52%, #E8F4F6 100%);
+  z-index: 120;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: 0 14px 36px rgba(0, 91, 106, 0.12);
+}
+
+.login-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: var(--cream-soft);
+  border: 1px solid var(--amber);
+  color: var(--teal-dark);
+}
+
+.login-card h1 {
+  margin: 10px 0 6px;
+  font-size: 26px;
+  color: var(--teal-dark);
+}
+
+.login-card p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--teal);
+  line-height: 1.45;
+}
+
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.style-btn {
+  padding: 9px 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--cream-soft);
+  color: var(--teal-dark);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.style-btn.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #FFFFFF;
+}
+
+.login-note {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--teal);
+  text-align: center;
+}
