@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#007D92" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DailyGlow" />
+  <title>DailyGlow</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/login.css" />
+  <link rel="stylesheet" href="./css/header.css" />
+  <link rel="stylesheet" href="./css/weather.css" />
+  <link rel="stylesheet" href="./css/reflection.css" />
+  <link rel="stylesheet" href="./css/habits.css" />
+  <link rel="stylesheet" href="./css/track.css" />
+  <link rel="stylesheet" href="./css/calendar.css" />
+</head>
+<body>
+
+  <!-- LOGIN GATE -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-badge">DAILYGLOW</div>
+      <h1>Welcome Back</h1>
+      <p>Sign in to load your friendly greeting, habits, 1-year tree tracker, and calendar.</p>
+
+      <label class="field-label" for="loginName">Your Name</label>
+      <input id="loginName" class="field-input" type="text" value="Tedy" placeholder="e.g. Tedy or Monica" />
+
+      <label class="field-label">Greeting Style</label>
+      <div class="style-grid" id="stylePicker">
+        <button type="button" class="style-btn active" data-style="gentleman">Gentleman</button>
+        <button type="button" class="style-btn" data-style="lady">Lady</button>
+        <button type="button" class="style-btn" data-style="neutral">Friendly</button>
+      </div>
+
+      <button id="googleLoginBtn" class="primary-btn">Continue with Google</button>
+      <div class="login-note">Ready to connect with Firebase Auth & Google Calendar Apps Script.</div>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD (MODEL 01 LOCKED) -->
+  <div id="appScreen" class="app hidden">
+    <header>
+      <div>
+        <h1 class="greeting-title"><span class="dot"></span><span id="greetingText">Good morning, handsome Tedy</span></h1>
+        <div class="greeting-sub">
+          <span id="motivationText">Hope you have a wonderful morning.</span>
+          <button id="refreshQuoteBtn" class="tiny-btn" title="Shuffle greeting & quote">↻</button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="shiftBadge" class="pill pill-amber">● Off Day</button>
+        <div id="progressPill" class="pill pill-coral">● 0/5 Done</div>
+        <button id="trackBtn" class="pill pill-teal">+ Track</button>
+        <button id="addHabitBtn" class="pill pill-btn">+ Habits</button>
+        <button id="logoutBtn" class="pill" title="Sign Out">Sign Out</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="col">
+        <div id="weatherCard" class="weather-card">
+          <div class="weather-top">
+            <div>
+              <div class="weather-loc">● PALMERSTON NORTH, NZ</div>
+              <div class="weather-temp-row">
+                <span id="weatherIcon" class="w-icon">⛅</span>
+                <span id="weatherTemp" class="weather-temp">21°</span>
+              </div>
+            </div>
+            <div class="weather-right">
+              <div class="tap-hint">Tap details +</div>
+              <div id="weatherDesc" class="weather-desc">Light Rain</div>
+              <div id="weatherMeta" class="weather-meta">Feels like 20° • Wind 28 km/h</div>
+              <div id="weatherHiLo" class="hi-lo">23° / 17°</div>
+            </div>
+          </div>
+          <div id="weatherDetails" class="weather-details">
+            <div class="wd-box"><span>Humidity</span><strong id="detailHum">72%</strong></div>
+            <div class="wd-box"><span>UV Index</span><strong id="detailUv">5.2</strong></div>
+            <div class="wd-box"><span>Wind</span><strong id="detailWind">28 km/h</strong></div>
+          </div>
+          <div class="weather-bottom">
+            <div class="date-block">
+              <span class="date-tz">PACIFIC / AUCKLAND</span>
+              <span id="liveDate" class="date-val">Thu, 31 Dec 2026</span>
+            </div>
+            <div id="liveClock" class="clock-val">10:34:47</div>
+          </div>
+        </div>
+
+        <div class="card reflection-card">
+          <div class="ref-header">
+            <div class="ref-header-left">
+              <span class="ref-badge">DAILY REFLECTION</span>
+              <span class="ref-source">my.ifgfpalmy.org</span>
+            </div>
+            <span id="reflectionDateBadge" class="ref-date">31 Dec 2026</span>
+          </div>
+          <div class="ref-scroll">
+            <div id="refKicker" class="ref-kicker"></div>
+            <h2 id="refTitle" class="ref-title"></h2>
+            <div class="scripture-box">
+              <div class="sc-label">SCRIPTURE</div>
+              <div id="refVerseRef" class="sc-ref"></div>
+              <div id="refVerseText" class="sc-text"></div>
+            </div>
+            <div id="refBody" class="ref-body"></div>
+            <div class="question-box">
+              <div class="q-label">REFLECTION QUESTION</div>
+              <div id="refQuestion"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="col">
+        <div class="card habits-card">
+          <div class="section-head">
+            <div>
+              <h2>Daily Habits</h2>
+              <p>Tap water wave or − / + to update your progress</p>
+            </div>
+            <span class="model-tag">DAILYGLOW</span>
+          </div>
+          <div id="habitsGrid" class="habits-grid"></div>
+        </div>
+
+        <div class="card calendar-card">
+          <div class="section-head compact">
+            <div>
+              <h2>Google Calendar</h2>
+              <p id="calSubtitle">Upcoming agenda • dd mmm yyyy</p>
+            </div>
+            <span class="sync-badge">● APPS SCRIPT READY</span>
+          </div>
+          <div id="calendarList" class="cal-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MANAGE & ADD HABITS MODAL -->
+  <div id="habitsModal" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Manage Habits</h3>
+        <button class="modal-close" data-close="habitsModal">✕</button>
+      </div>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="manage">My Habits</button>
+        <button type="button" class="tab-btn" data-tab="add">+ Add New</button>
+      </div>
+      <div id="tabManage" class="manage-list"><div id="manageList" class="manage-list"></div></div>
+      <div id="tabAdd" class="hidden">
+        <form id="addHabitForm">
+          <div class="row-2">
+            <div>
+              <label class="field-label">Habit Name</label>
+              <input id="habitNameInput" class="field-input" required placeholder="e.g. Morning Walk" />
+            </div>
+            <div>
+              <label class="field-label">Target / Day</label>
+              <input id="habitTargetInput" class="field-input" type="number" min="1" max="20" value="1" />
+            </div>
+          </div>
+          <label class="field-label">Icon</label>
+          <div id="iconPicker" class="icon-picker"></div>
+          <label class="field-label">Color</label>
+          <div id="colorPicker" class="color-picker"></div>
+          <button type="submit" class="primary-btn">Save Habit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1-YEAR TRACK MODAL -->
+  <div id="trackModal" class="modal-bg">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div>
+          <h3>1-Year Habit Tracker</h3>
+          <p class="modal-sub">Every completed habit grows leaves on your tree and fills a box in your 365-day grid.</p>
+        </div>
+        <button class="modal-close" data-close="trackModal">✕</button>
+      </div>
+      <div class="track-layout">
+        <div class="tree-panel">
+          <svg id="treeSvg" viewBox="0 0 240 240" width="100%" height="200"></svg>
+          <div id="treeCounter" class="tree-counter">Day 1 / 365 • 0 Leaves</div>
+        </div>
+        <div class="grid-panel">
+          <div id="yearGrid" class="year-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/weather.js"></script>
+  <script src="./js/reflection.js"></script>
+  <script src="./js/habits.js"></script>
+  <script src="./js/track.js"></script>
+  <script src="./js/calendar.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
