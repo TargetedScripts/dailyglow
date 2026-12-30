@@ -1,0 +1,73 @@
+/*
+ * File: css/calendar.css
+ * Fungsi: Styling kartu agenda Google Calendar DailyGlow
+ * Terhubung ke: index.html, css/base.css, js/calendar.js
+ */
+
+.calendar-card {
+  flex-shrink: 0;
+  padding: 12px 14px;
+}
+
+.sync-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  white-space: nowrap;
+}
+
+.cal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: var(--cream-soft);
+  border: 1px solid var(--border);
+}
+
+.cal-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cal-bar {
+  width: 5px;
+  height: 28px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.cal-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--teal-dark);
+}
+
+.cal-time {
+  font-size: 11px;
+  color: var(--teal);
+}
+
+.cal-tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  color: var(--teal-dark);
+  white-space: nowrap;
+}
