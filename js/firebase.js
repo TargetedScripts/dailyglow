@@ -1,24 +1,25 @@
 /*
  * File: js/firebase.js
- * Fungsi: Inisialisasi Firebase Auth & Firestore untuk sinkronisasi DailyGlow
+ * Fungsi: Inisialisasi Firebase Auth & Firestore (myifgfpalmy) untuk sinkronisasi DailyGlow
  * Terhubung ke: index.html, js/config.js, js/auth.js, js/habits.js, js/reflection.js
  */
 
 DG.FIREBASE_CONFIG = {
-  apiKey: "GANTI_DENGAN_API_KEY",
-  authDomain: "GANTI_DENGAN_PROJECT_ID.firebaseapp.com",
-  projectId: "GANTI_DENGAN_PROJECT_ID",
-  storageBucket: "GANTI_DENGAN_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "GANTI_DENGAN_SENDER_ID",
-  appId: "GANTI_DENGAN_APP_ID"
+  apiKey: "AIzaSyDw5SzfnC2aE7e3cvFjbPT4OtxE_-Pw_Fs",
+  authDomain: "myifgfpalmy.firebaseapp.com",
+  projectId: "myifgfpalmy",
+  storageBucket: "myifgfpalmy.firebasestorage.app",
+  messagingSenderId: "848090209235",
+  appId: "1:848090209235:web:9fd2266a9f08a9e13d6d26",
+  measurementId: "G-JK9DNP3KXD"
 };
 
 DG.db = null;
 DG.auth = null;
 
 DG.initFirebase = function () {
-  if (!window.firebase || DG.FIREBASE_CONFIG.apiKey.startsWith('GANTI_')) {
-    console.warn('DailyGlow: Firebase config belum diisi, berjalan dalam mode lokal.');
+  if (!window.firebase) {
+    console.warn('DailyGlow: Firebase SDK belum termuat, berjalan dalam mode lokal.');
     return false;
   }
   if (!firebase.apps.length) {
@@ -29,7 +30,7 @@ DG.initFirebase = function () {
   return true;
 };
 
-// Simpan habits ke Firestore per user (users/{uid}/data/habits)
+// Simpan habits ke Firestore per user (dailyglow_users/{uid})
 DG.syncHabitsToCloud = function () {
   if (!DG.db || !DG.auth || !DG.auth.currentUser) return;
   const uid = DG.auth.currentUser.uid;
