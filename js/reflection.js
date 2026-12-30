@@ -1,28 +1,106 @@
 /*
  * File: js/reflection.js
- * Fungsi: Render blok Daily Reflection (siap dihubungkan ke Firestore myifgfpalmy)
- * Terhubung ke: index.html, css/reflection.css, js/config.js
+ * Fungsi: Tarik & tampilkan Daily Reflection hari ini dari Firestore myifgfpalmy (Pacific/Auckland)
+ * Terhubung ke: index.html, js/config.js, js/firebase.js
  */
 
-DG.DEFAULT_REFLECTION = {
-  kicker: '2026 • ALIGN IN PROMISE',
-  title: 'Stepping Forward with a Grateful Heart',
-  verseRef: 'Psalm 107:1 (NIV)',
-  verseText: '"Give thanks to the Lord, for he is good; his love endures forever."',
-  paragraphs: [
-    "As the final hours of 2026 draw to a close, it is easy to measure the year only by the big milestones or the tasks still left unfinished. Yet God's faithfulness is often clearest in the ordinary rhythms—strength for each shift, peace in the middle of busy weeks, and the quiet grace that sustained our homes.",
-    "Entering a new year aligned in His promise begins with gratitude. When we pause to remember what the Lord has already done, our faith shifts from anxious striving to confident expectation."
-  ],
-  question: "What are three specific moments from 2026 where you can see God's goodness looking back today?"
+DG.SAMPLE_REFLECTION = {
+  dateKey: '2026-12-31',
+  title: 'Finish with Thanksgiving',
+  scripture: 'Genesis 50:24',
+  reflection: 'Finish the year with thanksgiving and steady faith for the season ahead.',
+  pertanyaanRefleksi: 'What is one blessing from this year you are most grateful for today?',
+  prayer: 'Lord, thank You for Your faithfulness. Guide my steps into the new year. Amen.'
 };
 
-DG.renderReflection = function (data) {
-  const item = data || DG.DEFAULT_REFLECTION;
-  document.getElementById('reflectionDateBadge').textContent = DG.formatDate(new Date());
-  document.getElementById('refKicker').textContent = item.kicker;
-  document.getElementById('refTitle').textContent = item.title;
-  document.getElementById('refVerseRef').textContent = item.verseRef;
-  document.getElementById('refVerseText').textContent = item.verseText;
-  document.getElementById('refBody').innerHTML = item.paragraphs.map((p) => `<p>${p}</p>`).join('');
-  document.getElementById('refQuestion').textContent = item.question;
+DG.getAucklandTodayIso = function () {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: DG.TZ || 'Pacific/Auckland',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
+    const y = parts.find((p) => p.type === 'year')?.value || '';
+    const m = parts.find((p) => p.type === 'month')?.value || '';
+    const d = parts.find((p) => p.type === 'day')?.value || '';
+    return y && m && d ? `${y}-${m}-${d}` : '';
+  } catch (e) {
+    return new Date().toISOString().slice(0, 10);
+  }
+};
+
+DG.formatReflectionDate = function (isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return isoDate || '';
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))).toLocaleDateString('en-NZ', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+};
+
+DG.escHtml = function (s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+};
+
+DG.applyReflectionToUI = function (data, sourceLabel) {
+  const item = data || DG.SAMPLE_REFLECTION;
+  const iso = item.dateKey || item.reflection_date || item.devotion_date || DG.getAucklandTodayIso();
+  const titleEl = document.getElementById('refTitle');
+  const verseEl = document.getElementById('refVerse');
+  const bodyEl = document.getElementById('refBody');
+  const dateEl = document.getElementById('refDate');
+
+  if (dateEl) dateEl.textContent = `${DG.formatReflectionDate(iso)}${sourceLabel ? ` • ${sourceLabel}` : ''}`;
+  if (titleEl) titleEl.textContent = item.title || 'Daily Reflection';
+  if (verseEl) {
+    const vRef = item.scripture || item.verse1Ref || item.ayat1Ref || '';
+    verseEl.textContent = vRef;
+  }
+
+  if (bodyEl) {
+    const parts = [];
+    const v1Text = String(item.verse1Text || item.ayat1Teks || '').trim();
+    const v2Ref = String(item.verse2Ref || item.ayat2Ref || '').trim();
+    const v2Text = String(item.verse2Text || item.ayat2Teks || '').trim();
+    const reflection = String(item.reflection || '').trim();
+    const question = String(item.pertanyaanRefleksi || item.reflectionQuestion || item.reflection_question || '').trim();
+    const prayer = String(item.prayer || '').trim();
+
+    if (v1Text) parts.push(`<p><em>"${DG.escHtml(v1Text)}"</em></p>`);
+    if (v2Ref || v2Text) parts.push(`<p><strong>${DG.escHtml(v2Ref)}</strong> ${DG.escHtml(v2Text)}</p>`);
+    if (reflection) parts.push(`<p style="white-space:pre-line;">${DG.escHtml(reflection)}</p>`);
+    if (question) parts.push(`<p><strong>💭 Reflection:</strong> ${DG.escHtml(question)}</p>`);
+    if (prayer) parts.push(`<p><em>🙏 ${DG.escHtml(prayer)}</em></p>`);
+
+    bodyEl.innerHTML = parts.join('');
+  }
+};
+
+DG.renderReflection = async function () {
+  // Tampilkan fallback dulu agar UI tidak kosong saat loading
+  DG.applyReflectionToUI(DG.SAMPLE_REFLECTION, '');
+
+  if (!DG.db) return;
+
+  const todayIso = DG.getAucklandTodayIso();
+  const collections = ['daily_reflections', 'daily_devotions'];
+
+  for (const colName of collections) {
+    try {
+      const snap = await DG.db.collection(colName).doc(todayIso).get();
+      if (snap.exists) {
+        DG.applyReflectionToUI({ id: snap.id, ...snap.data() }, 'Live');
+        return;
+      }
+    } catch (e) {
+      console.warn(`DailyGlow: gagal membaca ${colName}/${todayIso}:`, e.message);
+    }
+  }
 };
