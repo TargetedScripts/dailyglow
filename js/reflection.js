@@ -1,8 +1,8 @@
 /*
  * File: js/reflection.js
  * Fungsi: Tarik Daily Reflection hari ini dari Firestore myifgfpalmy (Pacific/Auckland),
- *         masukkan teks ayat (Scripture) ke dalam .scripture-box, dan skip fetch jika sudah lengkap
- * Terhubung ke: index.html, js/config.js, js/firebase.js
+ *         tampilkan preview ringkas di kartu 1/2 size, dan buka pop-up modal saat di-tap
+ * Terhubung ke: index.html, css/reflection.css, js/config.js, js/firebase.js
  */
 
 DG.SAMPLE_REFLECTION = {
@@ -101,7 +101,6 @@ DG.fetchVerseFromInternet = async function (verseRef) {
   }
 };
 
-// Pisahkan blok ayat (TB / kutipan) di awal field reflection agar masuk ke dalam box SCRIPTURE
 DG.splitLeadingScripture = function (text) {
   const raw = String(text || '').trim();
   if (!raw) return { scriptureText: '', bodyText: '' };
@@ -134,19 +133,8 @@ DG.splitLeadingScripture = function (text) {
 DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   const item = data || DG.SAMPLE_REFLECTION;
   const iso = item.dateKey || item.date || item.reflection_date || item.devotion_date || DG.getAucklandTodayIso();
-
-  const dateEl = document.getElementById('reflectionDateBadge') || document.getElementById('refDate');
-  const titleEl = document.getElementById('refTitle');
-  const verseRefEl = document.getElementById('refVerseRef') || document.getElementById('refVerse');
-  const verseTextEl = document.getElementById('refVerseText');
-  const bodyEl = document.getElementById('refBody');
-
-  if (dateEl) {
-    dateEl.textContent = `${DG.formatReflectionDate(iso)}${sourceLabel ? ` • ${sourceLabel}` : ''}`;
-  }
-  if (titleEl) {
-    titleEl.textContent = item.title || item.judul || 'Daily Reflection';
-  }
+  const dateText = `${DG.formatReflectionDate(iso)}${sourceLabel ? ` • ${sourceLabel}` : ''}`;
+  const titleText = item.title || item.judul || 'Daily Reflection';
 
   const vRef = String(item.scripture || item.verse || item.verse1Ref || item.ayat1Ref || item.ayat1 || '').trim();
   const rawReflection = String(item.reflection || item.refleksi || item.content || item.body || '').trim();
@@ -158,20 +146,38 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   const yearReading = String(item.annualReading || item.bacaanAlkitab1Tahun || item.bacaan1Tahun || '').trim();
   const prayer = String(item.prayer || item.doa || '').trim();
 
-  // Gabungkan semua teks ayat ke dalam kotak SCRIPTURE (#refVerseText)
   const scriptureParts = [];
   if (storedV1) scriptureParts.push(`"${storedV1}"`);
   if (v2Ref || v2Text) scriptureParts.push(`${v2Ref}\n"${v2Text}"`.trim());
   if (!storedV1 && split.scriptureText) scriptureParts.push(split.scriptureText);
   if (!storedV1 && !split.scriptureText && fetchedVerseText) scriptureParts.push(`"${fetchedVerseText}"`);
+  const fullScripture = scriptureParts.join('\n\n');
 
+  const dateEl = document.getElementById('reflectionDateBadge');
+  const titleEl = document.getElementById('refTitle');
+  const verseRefEl = document.getElementById('refVerseRef');
+  const versePreviewEl = document.getElementById('refVersePreview');
+
+  if (dateEl) dateEl.textContent = dateText;
+  if (titleEl) titleEl.textContent = titleText;
   if (verseRefEl) verseRefEl.textContent = vRef || '—';
-  if (verseTextEl) {
-    verseTextEl.style.whiteSpace = 'pre-line';
-    verseTextEl.textContent = scriptureParts.join('\n\n');
+  if (versePreviewEl) versePreviewEl.textContent = fullScripture || split.bodyText || '';
+
+  const mDate = document.getElementById('refModalDate');
+  const mTitle = document.getElementById('refModalTitle');
+  const mVerseRef = document.getElementById('refModalVerseRef');
+  const mVerseText = document.getElementById('refModalVerseText');
+  const mBody = document.getElementById('refModalBody');
+
+  if (mDate) mDate.textContent = dateText;
+  if (mTitle) mTitle.textContent = titleText;
+  if (mVerseRef) mVerseRef.textContent = vRef || '—';
+  if (mVerseText) {
+    mVerseText.style.whiteSpace = 'pre-line';
+    mVerseText.textContent = fullScripture;
   }
 
-  if (bodyEl) {
+  if (mBody) {
     const parts = [];
     if (split.bodyText) {
       parts.push(`<p style="white-space:pre-line;">${DG.escHtml(split.bodyText)}</p>`);
@@ -182,7 +188,7 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
     if (prayer) {
       parts.push(`<p><em>🙏 ${DG.escHtml(prayer)}</em></p>`);
     }
-    bodyEl.innerHTML = parts.join('');
+    mBody.innerHTML = parts.join('');
   }
 };
 
@@ -216,7 +222,19 @@ DG.fetchTodayReflectionDoc = async function (todayIso) {
   return null;
 };
 
+DG.bindReflectionModal = function () {
+  const card = document.getElementById('reflectionCard');
+  const modal = document.getElementById('reflectionModal');
+  if (!card || !modal || card.dataset.bound === '1') return;
+  card.dataset.bound = '1';
+  card.onclick = () => modal.classList.add('open');
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.classList.remove('open');
+  };
+};
+
 DG.renderReflection = async function () {
+  DG.bindReflectionModal();
   let activeItem = DG.SAMPLE_REFLECTION;
   let sourceLabel = '';
   DG.applyReflectionToUI(activeItem, sourceLabel, '');
