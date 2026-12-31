@@ -1,7 +1,7 @@
 /*
  * File: js/reflection.js
- * Fungsi: Tarik Daily Reflection hari ini dari Firestore myifgfpalmy (Pacific/Auckland)
- *         dan ambil teks ayat lengkap (Scripture) dari internet jika kosong & bukan ayat gabungan
+ * Fungsi: Tarik Daily Reflection hari ini dari Firestore myifgfpalmy (Pacific/Auckland),
+ *         masukkan teks ayat (Scripture) ke dalam .scripture-box, dan skip fetch jika sudah lengkap
  * Terhubung ke: index.html, js/config.js, js/firebase.js
  */
 
@@ -10,7 +10,6 @@ DG.SAMPLE_REFLECTION = {
   title: 'Finish with Thanksgiving',
   scripture: 'Genesis 50:24',
   reflection: 'Finish the year with thanksgiving and steady faith for the season ahead.',
-  pertanyaanRefleksi: 'What is one blessing from this year you are most grateful for today?',
   prayer: 'Lord, thank You for Your faithfulness. Guide my steps into the new year. Amen.'
 };
 
@@ -88,7 +87,6 @@ DG.normalizeBibleRefForApi = function (ref) {
 
 DG.fetchVerseFromInternet = async function (verseRef) {
   const raw = String(verseRef || '').trim();
-  // Jangan panggil bible-api.com jika berisi lebih dari 1 ayat (mis. ada "&")
   if (!raw || raw.includes('&')) return '';
   const normalized = DG.normalizeBibleRefForApi(raw);
   if (!normalized) return '';
@@ -103,6 +101,36 @@ DG.fetchVerseFromInternet = async function (verseRef) {
   }
 };
 
+// Pisahkan blok ayat (TB / kutipan) di awal field reflection agar masuk ke dalam box SCRIPTURE
+DG.splitLeadingScripture = function (text) {
+  const raw = String(text || '').trim();
+  if (!raw) return { scriptureText: '', bodyText: '' };
+
+  const blocks = raw.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  const scriptureBlocks = [];
+  let idx = 0;
+
+  while (idx < blocks.length) {
+    const b = blocks[idx];
+    const looksLikeVerse = /\((TB|NIV|ESV|KJV|WEB)\)/i.test(b) || (/^["“]/.test(b) && /["”]$/.test(b));
+    if (looksLikeVerse) {
+      scriptureBlocks.push(b);
+      idx++;
+    } else {
+      break;
+    }
+  }
+
+  if (scriptureBlocks.length > 0) {
+    return {
+      scriptureText: scriptureBlocks.join('\n\n'),
+      bodyText: blocks.slice(idx).join('\n\n')
+    };
+  }
+
+  return { scriptureText: '', bodyText: raw };
+};
+
 DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   const item = data || DG.SAMPLE_REFLECTION;
   const iso = item.dateKey || item.date || item.reflection_date || item.devotion_date || DG.getAucklandTodayIso();
@@ -111,7 +139,6 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   const titleEl = document.getElementById('refTitle');
   const verseRefEl = document.getElementById('refVerseRef') || document.getElementById('refVerse');
   const verseTextEl = document.getElementById('refVerseText');
-  const questionEl = document.getElementById('refQuestion');
   const bodyEl = document.getElementById('refBody');
 
   if (dateEl) {
@@ -122,27 +149,32 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   }
 
   const vRef = String(item.scripture || item.verse || item.verse1Ref || item.ayat1Ref || item.ayat1 || '').trim();
-  const v1Text = String(item.verse1Text || item.ayat1Teks || fetchedVerseText || '').trim();
+  const rawReflection = String(item.reflection || item.refleksi || item.content || item.body || '').trim();
+  const split = DG.splitLeadingScripture(rawReflection);
+
+  const storedV1 = String(item.verse1Text || item.ayat1Teks || '').trim();
   const v2Ref = String(item.verse2Ref || item.ayat2Ref || item.ayat2 || '').trim();
   const v2Text = String(item.verse2Text || item.ayat2Teks || '').trim();
   const yearReading = String(item.annualReading || item.bacaanAlkitab1Tahun || item.bacaan1Tahun || '').trim();
-  const reflection = String(item.reflection || item.refleksi || item.content || item.body || '').trim();
-  const question = String(
-    item.pertanyaanRefleksi || item.reflectionQuestion || item.reflection_question || item.pertanyaan || ''
-  ).trim();
   const prayer = String(item.prayer || item.doa || '').trim();
 
+  // Gabungkan semua teks ayat ke dalam kotak SCRIPTURE (#refVerseText)
+  const scriptureParts = [];
+  if (storedV1) scriptureParts.push(`"${storedV1}"`);
+  if (v2Ref || v2Text) scriptureParts.push(`${v2Ref}\n"${v2Text}"`.trim());
+  if (!storedV1 && split.scriptureText) scriptureParts.push(split.scriptureText);
+  if (!storedV1 && !split.scriptureText && fetchedVerseText) scriptureParts.push(`"${fetchedVerseText}"`);
+
   if (verseRefEl) verseRefEl.textContent = vRef || '—';
-  if (verseTextEl) verseTextEl.textContent = v1Text ? `"${v1Text}"` : '';
-  if (questionEl) questionEl.textContent = question || '—';
+  if (verseTextEl) {
+    verseTextEl.style.whiteSpace = 'pre-line';
+    verseTextEl.textContent = scriptureParts.join('\n\n');
+  }
 
   if (bodyEl) {
     const parts = [];
-    if (v2Ref || v2Text) {
-      parts.push(`<p><strong>${DG.escHtml(v2Ref)}</strong>${v2Text ? ` <em>"${DG.escHtml(v2Text)}"</em>` : ''}</p>`);
-    }
-    if (reflection) {
-      parts.push(`<p style="white-space:pre-line;">${DG.escHtml(reflection)}</p>`);
+    if (split.bodyText) {
+      parts.push(`<p style="white-space:pre-line;">${DG.escHtml(split.bodyText)}</p>`);
     }
     if (yearReading) {
       parts.push(`<p style="font-size:12.5px;opacity:0.85;"><strong>📖 Bacaan Alkitab 1 Tahun:</strong> ${DG.escHtml(yearReading)}</p>`);
