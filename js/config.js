@@ -9,11 +9,16 @@ window.DG = window.DG || {};
 DG.TZ = 'Pacific/Auckland';
 
 DG.RETRO = [
-  { hex: '#007D92', soft: '#E5F3F5' },
-  { hex: '#F37348', soft: '#FDF0EB' },
-  { hex: '#F5A962', soft: '#FEF6EC' },
-  { hex: '#F63E3A', soft: '#FDECEB' },
-  { hex: '#C8C159', soft: '#F7F5DF' }
+  { name: 'Deep Teal', hex: '#007D92', soft: '#E0F2F5' },
+  { name: 'Retro Coral', hex: '#F37950', soft: '#FDECE6' },
+  { name: 'Warm Amber', hex: '#E9B44C', soft: '#FCF4E3' },
+  { name: 'Vibrant Red', hex: '#F63E3A', soft: '#FEE8E7' },
+  { name: 'Sage Green', hex: '#4E937A', soft: '#E6F2ED' },
+  { name: 'Ocean Slate', hex: '#2C5E8A', soft: '#E4EDF5' },
+  { name: 'Terracotta', hex: '#C85A32', soft: '#F9EBE5' },
+  { name: 'Mustard Olive', hex: '#8D8741', soft: '#F2F1E6' },
+  { name: 'Dusty Plum', hex: '#7E527F', soft: '#F2EBF2' },
+  { name: 'Berry Rose', hex: '#B84A62', soft: '#F7E9EC' }
 ];
 
 DG.ICONS = ['💧', '🧘', '📖', '👟', '📝', '💊', '🍽️', '🚶', '☀️', '📞', '🎵', '🪥'];
