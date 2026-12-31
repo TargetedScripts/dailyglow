@@ -1,7 +1,7 @@
 /*
  * File: js/calendar.js
  * Fungsi: Render blok Google Calendar (My Calendar, DHB, Family dengan warna asli)
- *         dari Google Apps Script
+ *         HANYA menampilkan agenda hari ini (Today) dari Google Apps Script
  * Terhubung ke: index.html, css/calendar.css, js/config.js
  */
 
@@ -13,17 +13,20 @@ DG.SAMPLE_EVENTS = [
 ];
 
 DG.renderCalendar = function (events) {
-  const list = events || DG.SAMPLE_EVENTS;
+  const rawList = events || DG.SAMPLE_EVENTS;
+  // Filter: HANYA tampilkan agenda untuk hari ini (Today)
+  const list = rawList.filter((e) => e.tag === 'Today');
+
   const sub = document.getElementById('calSubtitle');
   if (sub && DG.state.user) {
-    sub.textContent = `${DG.state.user.name}'s agenda • All Calendars`;
+    sub.textContent = `${DG.state.user.name}'s agenda • Today`;
   }
 
   const container = document.getElementById('calendarList');
   if (!container) return;
 
   if (!list.length) {
-    container.innerHTML = `<div class="cal-row"><div class="cal-time">Tidak ada agenda dalam 7 hari ke depan.</div></div>`;
+    container.innerHTML = `<div class="cal-row"><div class="cal-time">Tidak ada agenda hari ini.</div></div>`;
     return;
   }
 
