@@ -2,7 +2,7 @@
  * File: js/habits.js
  * Fungsi: Render Daily Habits (dengan dukungan Cover Buku 1/2 kanan), animasi gelombang air SVG,
  *         modal Manage/Delete/Add Habit + Upload Cover (auto-compress), sinkron Cloud Firestore,
- *         dan tombol Reset 2027 satu kali pakai
+ *         update Pohon Habit real-time, dan tombol Reset 2027 satu kali pakai
  * Terhubung ke: index.html, css/habits.css, js/config.js, js/firebase.js, js/track.js
  */
 
@@ -51,7 +51,6 @@ DG.resetHabitsFor2027 = function () {
   DG.applyReset2027ButtonState();
 };
 
-// Kompres gambar cover agar ringan di localStorage & aman untuk batas dokumen Firestore
 DG.compressCoverImage = function (file, callback) {
   const reader = new FileReader();
   reader.onload = (ev) => {
@@ -142,7 +141,6 @@ DG.renderHabits = function () {
         </div>`;
     }
 
-    // Jika habit memiliki coverUrl (misal "Read 20 Pages"), tampilkan split 1/2 kiri kontrol + 1/2 kanan cover buku
     if (h.coverUrl) {
       return `
         <div class="habit-tile" style="background:${done ? h.color : 'var(--surface)'};border-color:${done ? h.color : 'var(--border)'};color:${done ? '#FFFFFF' : 'var(--teal-dark)'};display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;padding:10px;">
