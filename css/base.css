@@ -1,7 +1,8 @@
 /*
  * File: css/base.css
  * Fungsi: Variabel warna global, layout utama 2 kolom (full 1 screen di iPad/PC),
- *         styling modal & komponen umum, kunci tinggi kartu kanan, serta responsive mobile (<= 860px)
+ *         Daily Habits selalu tampil utuh tanpa scroll, Google Calendar scroll internal,
+ *         serta responsive mobile (<= 860px) untuk DailyGlow
  * Terhubung ke: index.html dan seluruh file css/ & js/
  */
 
@@ -75,17 +76,23 @@ main {
   box-shadow: var(--shadow);
 }
 
-/* Kunci proporsi tinggi kolom kanan (Daily Habits vs Google Calendar) */
+/* Kunci proporsi kolom kanan: Daily Habits selalu tampil UTUH tanpa scroll */
 .habits-card {
-  flex: 1.4;
-  min-height: 0;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
 }
 
+.habits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Google Calendar mengisi sisa ruang bawah & punya scroll internal jika agenda banyak */
 .calendar-card {
-  flex: 1;
+  flex: 1 1 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
