@@ -1,9 +1,56 @@
 /*
  * File: js/habits.js
  * Fungsi: Render Daily Habits, animasi gelombang air SVG, modal Manage/Delete/Add Habit,
- *         serta sinkronisasi otomatis ke Cloud Firestore (dailyglow_users/{uid})
+ *         sinkronisasi otomatis ke Cloud Firestore, dan tombol Reset 2027 satu kali pakai
  * Terhubung ke: index.html, css/habits.css, js/config.js, js/firebase.js, js/track.js
  */
+
+DG.RESET_2027_KEY = 'dg_reset_2027_done';
+
+DG.applyReset2027ButtonState = function () {
+  const btn = document.getElementById('reset2027Btn');
+  if (!btn) return;
+  const done = Boolean(localStorage.getItem(DG.RESET_2027_KEY) === '1' || DG.state.reset2027Done);
+  if (done) {
+    btn.disabled = true;
+    btn.classList.add('hidden');
+    btn.style.display = 'none';
+  }
+};
+
+DG.resetHabitsFor2027 = function () {
+  const btn = document.getElementById('reset2027Btn');
+  if (localStorage.getItem(DG.RESET_2027_KEY) === '1' || DG.state.reset2027Done) {
+    DG.applyReset2027ButtonState();
+    return;
+  }
+
+  const ok = window.confirm(
+    'Reset all habit counts, streaks, and 1-year history to start fresh from Day 1 (01/01/2027)? Your habit list will remain intact. This button will disappear after reset.'
+  );
+  if (!ok) return;
+
+  if (btn) {
+    btn.disabled = true;
+  }
+
+  DG.state.habits = DG.state.habits.map((h) => ({
+    ...h,
+    count: 0,
+    done: 0,
+    streak: 0,
+    history: {}
+  }));
+  DG.state.yearLog = {};
+  DG.state.reset2027Done = true;
+  localStorage.setItem(DG.RESET_2027_KEY, '1');
+
+  DG.save();
+  if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
+  DG.renderHabits();
+  if (typeof DG.renderTrack === 'function') DG.renderTrack();
+  DG.applyReset2027ButtonState();
+};
 
 DG.renderHabits = function () {
   const visible = DG.state.habits.filter((h) => !h.hidden);
@@ -126,6 +173,12 @@ DG.initHabits = function () {
     DG.renderManageList();
     document.getElementById('habitsModal').classList.add('open');
   };
+
+  const resetBtn = document.getElementById('reset2027Btn');
+  if (resetBtn) {
+    resetBtn.onclick = () => DG.resetHabitsFor2027();
+  }
+  DG.applyReset2027ButtonState();
 
   document.querySelectorAll('#habitsModal .tab-btn').forEach((btn) => {
     btn.onclick = () => {
