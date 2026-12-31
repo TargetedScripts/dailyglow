@@ -50,7 +50,6 @@ DG.escHtml = function (s) {
     .replace(/"/g, '&quot;');
 };
 
-// Ubah nama kitab Indonesia yang umum -> Inggris agar cocok dengan bible-api.com
 DG.normalizeBibleRefForApi = function (ref) {
   let clean = String(ref || '').trim();
   const map = {
@@ -149,7 +148,6 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
 };
 
 DG.renderReflection = async function () {
-  // Tampilkan fallback dulu agar UI tidak kosong saat loading
   let activeItem = DG.SAMPLE_REFLECTION;
   let sourceLabel = '';
   DG.applyReflectionToUI(activeItem, sourceLabel, '');
@@ -172,11 +170,14 @@ DG.renderReflection = async function () {
     }
   }
 
-  // Render data teks dari Firestore dulu
   DG.applyReflectionToUI(activeItem, sourceLabel, '');
 
-  // Lalu ambil teks ayat lengkap dari internet (bible-api.com)
   const vRef = String(activeItem.scripture || activeItem.verse || activeItem.verse1Ref || activeItem.ayat1Ref || '').trim();
   const hasStoredText = Boolean(String(activeItem.verse1Text || activeItem.ayat1Teks || '').trim());
   if (vRef && !hasStoredText) {
-    const fetchedText = await DG.fetchVerseFrom
+    const fetchedText = await DG.fetchVerseFromInternet(vRef);
+    if (fetchedText) {
+      DG.applyReflectionToUI(activeItem, sourceLabel, fetchedText);
+    }
+  }
+};
