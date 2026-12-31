@@ -1,7 +1,8 @@
 /*
  * File: js/habits.js
- * Fungsi: Render Daily Habits, animasi gelombang air SVG, modal Manage/Delete/Add Habit,
- *         sinkronisasi otomatis ke Cloud Firestore, dan tombol Reset 2027 satu kali pakai
+ * Fungsi: Render Daily Habits (dengan dukungan Cover Buku 1/2 kanan), animasi gelombang air SVG,
+ *         modal Manage/Delete/Add Habit + Upload Cover (auto-compress), sinkron Cloud Firestore,
+ *         dan tombol Reset 2027 satu kali pakai
  * Terhubung ke: index.html, css/habits.css, js/config.js, js/firebase.js, js/track.js
  */
 
@@ -30,9 +31,7 @@ DG.resetHabitsFor2027 = function () {
   );
   if (!ok) return;
 
-  if (btn) {
-    btn.disabled = true;
-  }
+  if (btn) btn.disabled = true;
 
   DG.state.habits = DG.state.habits.map((h) => ({
     ...h,
@@ -48,8 +47,66 @@ DG.resetHabitsFor2027 = function () {
   DG.save();
   if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
   DG.renderHabits();
-  if (typeof DG.renderTrack === 'function') DG.renderTrack();
+  if (typeof DG.renderTracker === 'function') DG.renderTracker();
   DG.applyReset2027ButtonState();
+};
+
+// Kompres gambar cover agar ringan di localStorage & aman untuk batas dokumen Firestore
+DG.compressCoverImage = function (file, callback) {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 280;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      callback(dataUrl);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+DG.triggerCoverUpload = function (id) {
+  let input = document.getElementById('dgCoverFileInput');
+  if (!input) {
+    input = document.createElement('input');
+    input.id = 'dgCoverFileInput';
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.style.display = 'none';
+    document.body.appendChild(input);
+  }
+  input.value = '';
+  input.onchange = () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    DG.compressCoverImage(file, (dataUrl) => {
+      const h = DG.state.habits.find((x) => x.id === id);
+      if (!h) return;
+      h.coverUrl = dataUrl;
+      DG.save();
+      if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
+      DG.renderHabits();
+      DG.renderManageList();
+    });
+  };
+  input.click();
+};
+
+DG.removeHabitCover = function (id) {
+  const h = DG.state.habits.find((x) => x.id === id);
+  if (!h) return;
+  delete h.coverUrl;
+  DG.save();
+  if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
+  DG.renderHabits();
+  DG.renderManageList();
 };
 
 DG.renderHabits = function () {
@@ -85,6 +142,28 @@ DG.renderHabits = function () {
         </div>`;
     }
 
+    // Jika habit memiliki coverUrl (misal "Read 20 Pages"), tampilkan split 1/2 kiri kontrol + 1/2 kanan cover buku
+    if (h.coverUrl) {
+      return `
+        <div class="habit-tile" style="background:${done ? h.color : 'var(--surface)'};border-color:${done ? h.color : 'var(--border)'};color:${done ? '#FFFFFF' : 'var(--teal-dark)'};display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;padding:10px;">
+          <div style="display:flex;flex-direction:column;justify-content:space-between;min-width:0;">
+            <div class="habit-top" style="margin-bottom:4px;">
+              <div class="habit-icon" style="background:${done ? 'rgba(255,255,255,0.22)' : h.soft};">${h.icon}</div>
+              <span class="streak" style="background:${done ? 'rgba(255,255,255,0.22)' : 'var(--cream-soft)'};color:${done ? '#FFFFFF' : 'var(--teal-dark)'};">🔥 ${h.streak}d</span>
+            </div>
+            <div class="habit-name" style="margin:4px 0;font-size:13px;line-height:1.2;">${h.name}</div>
+            <div class="habit-ctrl" style="gap:4px;">
+              <button class="c-btn" style="background:${done ? 'rgba(255,255,255,0.25)' : 'var(--cream-soft)'};color:${done ? '#FFFFFF' : 'var(--teal-dark)'};" onclick="DG.updateHabit('${h.id}', -1, event)">−</button>
+              <span class="habit-count" style="font-size:12px;">${done ? '✓ ' : ''}${h.count}/${h.target}</span>
+              <button class="c-btn" style="background:${done ? '#FFFFFF' : h.color};color:${done ? h.color : '#FFFFFF'};" onclick="DG.updateHabit('${h.id}', 1, event)">+</button>
+            </div>
+          </div>
+          <div style="border-radius:10px;overflow:hidden;background:rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;min-height:96px;box-shadow:0 4px 10px rgba(0,0,0,0.14);">
+            <img src="${h.coverUrl}" alt="${h.name}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          </div>
+        </div>`;
+    }
+
     return `
       <div class="habit-tile" style="background:${done ? h.color : 'var(--surface)'};border-color:${done ? h.color : 'var(--border)'};color:${done ? '#FFFFFF' : 'var(--teal-dark)'};">
         <div class="habit-top">
@@ -109,19 +188,24 @@ DG.updateHabit = function (id, delta, ev) {
   DG.save();
   if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
   DG.renderHabits();
+  if (typeof DG.renderTracker === 'function') DG.renderTracker();
 };
 
 DG.renderManageList = function () {
   document.getElementById('manageList').innerHTML = DG.state.habits.map((h) => `
     <div class="manage-row">
       <div class="manage-left">
-        <span style="font-size:20px;">${h.icon}</span>
+        ${h.coverUrl
+          ? `<img src="${h.coverUrl}" alt="" style="width:28px;height:38px;border-radius:5px;object-fit:cover;box-shadow:0 2px 5px rgba(0,0,0,0.15);" />`
+          : `<span style="font-size:20px;">${h.icon}</span>`}
         <div>
           <div style="font-size:13px;font-weight:800;">${h.name}</div>
           <div style="font-size:11px;color:var(--teal);">Target: ${h.target}/day • ${h.hidden ? 'Hidden' : 'Visible'}</div>
         </div>
       </div>
       <div class="manage-actions">
+        <button type="button" class="pill" onclick="DG.triggerCoverUpload('${h.id}')" title="Upload book/habit cover">${h.coverUrl ? 'Change Cover' : '📷 Cover'}</button>
+        ${h.coverUrl ? `<button type="button" class="pill" onclick="DG.removeHabitCover('${h.id}')" title="Remove cover">✕</button>` : ''}
         <button type="button" class="pill" onclick="DG.toggleHabit('${h.id}')">${h.hidden ? 'Show' : 'Hide'}</button>
         <button type="button" class="del-btn" onclick="DG.deleteHabit('${h.id}')">Delete</button>
       </div>
