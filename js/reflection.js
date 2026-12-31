@@ -1,7 +1,7 @@
 /*
  * File: js/reflection.js
  * Fungsi: Tarik Daily Reflection hari ini dari Firestore myifgfpalmy (Pacific/Auckland)
- *         dan ambil teks ayat lengkap (Scripture) dari internet via bible-api.com
+ *         dengan fallback query field tanggal dan ambil teks ayat dari internet jika kosong
  * Terhubung ke: index.html, js/config.js, js/firebase.js
  */
 
@@ -51,7 +51,7 @@ DG.escHtml = function (s) {
 };
 
 DG.normalizeBibleRefForApi = function (ref) {
-  let clean = String(ref || '').trim();
+  let clean = String(ref || '').replace(/\(TB\)|\(NIV\)|\(ESV\)|\(KJV\)|\(WEB\)/gi, '').trim();
   const map = {
     'kejadian': 'Genesis', 'kej': 'Genesis',
     'keluaran': 'Exodus', 'kel': 'Exodus',
@@ -102,7 +102,7 @@ DG.fetchVerseFromInternet = async function (verseRef) {
 
 DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   const item = data || DG.SAMPLE_REFLECTION;
-  const iso = item.dateKey || item.reflection_date || item.devotion_date || DG.getAucklandTodayIso();
+  const iso = item.dateKey || item.date || item.reflection_date || item.devotion_date || DG.getAucklandTodayIso();
 
   const titleEl = document.getElementById('refTitle');
   const verseEl = document.getElementById('refVerse') || document.getElementById('refScripture');
@@ -114,17 +114,19 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
     dateEl.textContent = `${DG.formatReflectionDate(iso)}${sourceLabel ? ` • ${sourceLabel}` : ''}`;
   }
   if (titleEl) {
-    titleEl.textContent = item.title || 'Daily Reflection';
+    titleEl.textContent = item.title || item.judul || 'Daily Reflection';
   }
 
-  const vRef = String(item.scripture || item.verse || item.verse1Ref || item.ayat1Ref || '').trim();
-  const v1Text = String(fetchedVerseText || item.verse1Text || item.ayat1Teks || '').trim();
-  const v2Ref = String(item.verse2Ref || item.ayat2Ref || '').trim();
+  const vRef = String(item.scripture || item.verse || item.verse1Ref || item.ayat1Ref || item.ayat1 || '').trim();
+  const v1Text = String(item.verse1Text || item.ayat1Teks || fetchedVerseText || '').trim();
+  const v2Ref = String(item.verse2Ref || item.ayat2Ref || item.ayat2 || '').trim();
   const v2Text = String(item.verse2Text || item.ayat2Teks || '').trim();
-  const yearReading = String(item.annualReading || item.bacaanAlkitab1Tahun || '').trim();
-  const reflection = String(item.reflection || '').trim();
-  const question = String(item.pertanyaanRefleksi || item.reflectionQuestion || item.reflection_question || '').trim();
-  const prayer = String(item.prayer || '').trim();
+  const yearReading = String(item.annualReading || item.bacaanAlkitab1Tahun || item.bacaan1Tahun || '').trim();
+  const reflection = String(item.reflection || item.refleksi || item.content || item.body || '').trim();
+  const question = String(
+    item.pertanyaanRefleksi || item.reflectionQuestion || item.reflection_question || item.pertanyaan || ''
+  ).trim();
+  const prayer = String(item.prayer || item.doa || '').trim();
 
   if (verseEl) {
     verseEl.textContent = v1Text ? `${vRef} — "${v1Text}"` : (vRef || '—');
@@ -138,13 +140,55 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
     if (!verseEl && vRef) {
       parts.push(`<p><strong>${DG.escHtml(vRef)}</strong>${v1Text ? ` — <em>"${DG.escHtml(v1Text)}"</em>` : ''}</p>`);
     }
-    if (v2Ref || v2Text) parts.push(`<p><strong>${DG.escHtml(v2Ref)}</strong> ${DG.escHtml(v2Text)}</p>`);
-    if (yearReading) parts.push(`<p style="font-size:12px;opacity:0.8;"><strong>1-Year Bible Reading:</strong> ${DG.escHtml(yearReading)}</p>`);
-    if (reflection) parts.push(`<p style="white-space:pre-line;">${DG.escHtml(reflection)}</p>`);
-    if (!questionEl && question) parts.push(`<p><strong>💭 Reflection:</strong> ${DG.escHtml(question)}</p>`);
-    if (prayer) parts.push(`<p><em>🙏 ${DG.escHtml(prayer)}</em></p>`);
+    if (v2Ref || v2Text) {
+      parts.push(`<p><strong>${DG.escHtml(v2Ref)}</strong>${v2Text ? ` <em>"${DG.escHtml(v2Text)}"</em>` : ''}</p>`);
+    }
+    if (reflection) {
+      parts.push(`<p style="white-space:pre-line;">${DG.escHtml(reflection)}</p>`);
+    }
+    if (!questionEl && question) {
+      parts.push(`<p><strong>💭 Pertanyaan Refleksi:</strong> ${DG.escHtml(question)}</p>`);
+    }
+    if (yearReading) {
+      parts.push(`<p style="font-size:12.5px;opacity:0.85;"><strong>📖 Bacaan Alkitab 1 Tahun:</strong> ${DG.escHtml(yearReading)}</p>`);
+    }
+    if (prayer) {
+      parts.push(`<p><em>🙏 ${DG.escHtml(prayer)}</em></p>`);
+    }
     bodyEl.innerHTML = parts.join('');
   }
+};
+
+DG.fetchTodayReflectionDoc = async function (todayIso) {
+  if (!DG.db) return null;
+  const collections = ['daily_reflections', 'daily_devotions'];
+  const dateFields = ['dateKey', 'date', 'reflection_date', 'devotion_date'];
+
+  for (const colName of collections) {
+    // 1. Cek langsung berdasarkan Document ID (YYYY-MM-DD)
+    try {
+      const snap = await DG.db.collection(colName).doc(todayIso).get();
+      if (snap.exists) {
+        return { id: snap.id, ...snap.data() };
+      }
+    } catch (e) {
+      console.warn(`DailyGlow: gagal membaca doc ${colName}/${todayIso}:`, e.message);
+    }
+
+    // 2. Fallback query berdasarkan field tanggal di dalam dokumen
+    for (const field of dateFields) {
+      try {
+        const q = await DG.db.collection(colName).where(field, '==', todayIso).limit(1).get();
+        if (!q.empty) {
+          const doc = q.docs[0];
+          return { id: doc.id, ...doc.data() };
+        }
+      } catch (e) {
+        console.warn(`DailyGlow: gagal query ${colName} where ${field} == ${todayIso}:`, e.message);
+      }
+    }
+  }
+  return null;
 };
 
 DG.renderReflection = async function () {
@@ -152,27 +196,15 @@ DG.renderReflection = async function () {
   let sourceLabel = '';
   DG.applyReflectionToUI(activeItem, sourceLabel, '');
 
-  if (DG.db) {
-    const todayIso = DG.getAucklandTodayIso();
-    const collections = ['daily_reflections', 'daily_devotions'];
-
-    for (const colName of collections) {
-      try {
-        const snap = await DG.db.collection(colName).doc(todayIso).get();
-        if (snap.exists) {
-          activeItem = { id: snap.id, ...snap.data() };
-          sourceLabel = 'Live';
-          break;
-        }
-      } catch (e) {
-        console.warn(`DailyGlow: gagal membaca ${colName}/${todayIso}:`, e.message);
-      }
-    }
+  const liveDoc = await DG.fetchTodayReflectionDoc(DG.getAucklandTodayIso());
+  if (liveDoc) {
+    activeItem = liveDoc;
+    sourceLabel = 'Live';
   }
 
   DG.applyReflectionToUI(activeItem, sourceLabel, '');
 
-  const vRef = String(activeItem.scripture || activeItem.verse || activeItem.verse1Ref || activeItem.ayat1Ref || '').trim();
+  const vRef = String(activeItem.scripture || activeItem.verse || activeItem.verse1Ref || activeItem.ayat1Ref || activeItem.ayat1 || '').trim();
   const hasStoredText = Boolean(String(activeItem.verse1Text || activeItem.ayat1Teks || '').trim());
   if (vRef && !hasStoredText) {
     const fetchedText = await DG.fetchVerseFromInternet(vRef);
