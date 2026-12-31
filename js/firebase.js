@@ -58,3 +58,6 @@ DG.loadHabitsFromCloud = async function () {
     console.warn('Load habits dari cloud gagal:', e);
   }
 };
+
+// Jalankan inisialisasi otomatis saat file dimuat
+DG.initFirebase();
