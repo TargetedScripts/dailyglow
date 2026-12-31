@@ -78,16 +78,21 @@ main {
 
 /* Kunci proporsi kolom kanan: Daily Habits selalu tampil UTUH tanpa scroll */
 .habits-card {
-  flex: 0 0 auto;
+  flex: 0 0 auto !important;
+  height: auto !important;
+  max-height: none !important;
   display: flex;
   flex-direction: column;
-  overflow: visible;
+  overflow: visible !important;
 }
 
 .habits-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 
 /* Google Calendar mengisi sisa ruang bawah & punya scroll internal jika agenda banyak */
