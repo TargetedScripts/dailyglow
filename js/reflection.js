@@ -52,33 +52,45 @@ DG.escHtml = function (s) {
 DG.applyReflectionToUI = function (data, sourceLabel) {
   const item = data || DG.SAMPLE_REFLECTION;
   const iso = item.dateKey || item.reflection_date || item.devotion_date || DG.getAucklandTodayIso();
+
   const titleEl = document.getElementById('refTitle');
-  const verseEl = document.getElementById('refVerse');
+  const verseEl = document.getElementById('refVerse') || document.getElementById('refScripture');
+  const questionEl = document.getElementById('refQuestion');
   const bodyEl = document.getElementById('refBody');
   const dateEl = document.getElementById('refDate');
 
-  if (dateEl) dateEl.textContent = `${DG.formatReflectionDate(iso)}${sourceLabel ? ` • ${sourceLabel}` : ''}`;
-  if (titleEl) titleEl.textContent = item.title || 'Daily Reflection';
+  if (dateEl) {
+    dateEl.textContent = `${DG.formatReflectionDate(iso)}${sourceLabel ? ` • ${sourceLabel}` : ''}`;
+  }
+  if (titleEl) {
+    titleEl.textContent = item.title || 'Daily Reflection';
+  }
+
+  const vRef = String(item.scripture || item.verse || item.verse1Ref || item.ayat1Ref || '').trim();
+  const v1Text = String(item.verse1Text || item.ayat1Teks || '').trim();
+  const v2Ref = String(item.verse2Ref || item.ayat2Ref || '').trim();
+  const v2Text = String(item.verse2Text || item.ayat2Teks || '').trim();
+  const yearReading = String(item.annualReading || item.bacaanAlkitab1Tahun || '').trim();
+  const reflection = String(item.reflection || '').trim();
+  const question = String(item.pertanyaanRefleksi || item.reflectionQuestion || item.reflection_question || '').trim();
+  const prayer = String(item.prayer || '').trim();
+
   if (verseEl) {
-    const vRef = item.scripture || item.verse1Ref || item.ayat1Ref || '';
-    verseEl.textContent = vRef;
+    verseEl.textContent = vRef || '—';
+  }
+  if (questionEl) {
+    questionEl.textContent = question || '—';
   }
 
   if (bodyEl) {
     const parts = [];
-    const v1Text = String(item.verse1Text || item.ayat1Teks || '').trim();
-    const v2Ref = String(item.verse2Ref || item.ayat2Ref || '').trim();
-    const v2Text = String(item.verse2Text || item.ayat2Teks || '').trim();
-    const reflection = String(item.reflection || '').trim();
-    const question = String(item.pertanyaanRefleksi || item.reflectionQuestion || item.reflection_question || '').trim();
-    const prayer = String(item.prayer || '').trim();
-
+    if (!verseEl && vRef) parts.push(`<p><strong>${DG.escHtml(vRef)}</strong></p>`);
     if (v1Text) parts.push(`<p><em>"${DG.escHtml(v1Text)}"</em></p>`);
     if (v2Ref || v2Text) parts.push(`<p><strong>${DG.escHtml(v2Ref)}</strong> ${DG.escHtml(v2Text)}</p>`);
+    if (yearReading) parts.push(`<p style="font-size:12px;opacity:0.8;"><strong>1-Year Bible Reading:</strong> ${DG.escHtml(yearReading)}</p>`);
     if (reflection) parts.push(`<p style="white-space:pre-line;">${DG.escHtml(reflection)}</p>`);
-    if (question) parts.push(`<p><strong>💭 Reflection:</strong> ${DG.escHtml(question)}</p>`);
+    if (!questionEl && question) parts.push(`<p><strong>💭 Reflection:</strong> ${DG.escHtml(question)}</p>`);
     if (prayer) parts.push(`<p><em>🙏 ${DG.escHtml(prayer)}</em></p>`);
-
     bodyEl.innerHTML = parts.join('');
   }
 };
