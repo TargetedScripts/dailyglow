@@ -1,7 +1,7 @@
 /*
  * File: js/reflection.js
  * Fungsi: Tarik Daily Reflection hari ini dari Firestore myifgfpalmy (Pacific/Auckland)
- *         dan ambil teks ayat lengkap (Scripture) dari internet jika kosong
+ *         dan ambil teks ayat lengkap (Scripture) dari internet jika kosong & bukan ayat gabungan
  * Terhubung ke: index.html, js/config.js, js/firebase.js
  */
 
@@ -87,7 +87,10 @@ DG.normalizeBibleRefForApi = function (ref) {
 };
 
 DG.fetchVerseFromInternet = async function (verseRef) {
-  const normalized = DG.normalizeBibleRefForApi(verseRef);
+  const raw = String(verseRef || '').trim();
+  // Jangan panggil bible-api.com jika berisi lebih dari 1 ayat (mis. ada "&")
+  if (!raw || raw.includes('&')) return '';
+  const normalized = DG.normalizeBibleRefForApi(raw);
   if (!normalized) return '';
   try {
     const res = await fetch(`https://bible-api.com/${encodeURIComponent(normalized)}`);
@@ -157,7 +160,6 @@ DG.fetchTodayReflectionDoc = async function (todayIso) {
   const dateFields = ['dateKey', 'date', 'reflection_date', 'devotion_date'];
 
   for (const colName of collections) {
-    // 1. Cek langsung berdasarkan Document ID (YYYY-MM-DD)
     try {
       const snap = await DG.db.collection(colName).doc(todayIso).get();
       if (snap.exists) {
@@ -167,7 +169,6 @@ DG.fetchTodayReflectionDoc = async function (todayIso) {
       console.warn(`DailyGlow: gagal membaca doc ${colName}/${todayIso}:`, e.message);
     }
 
-    // 2. Fallback query berdasarkan field tanggal di dalam dokumen
     for (const field of dateFields) {
       try {
         const q = await DG.db.collection(colName).where(field, '==', todayIso).limit(1).get();
@@ -198,7 +199,10 @@ DG.renderReflection = async function () {
 
   const vRef = String(activeItem.scripture || activeItem.verse || activeItem.verse1Ref || activeItem.ayat1Ref || activeItem.ayat1 || '').trim();
   const hasStoredText = Boolean(String(activeItem.verse1Text || activeItem.ayat1Teks || '').trim());
-  if (vRef && !hasStoredText) {
+  const reflectionText = String(activeItem.reflection || activeItem.refleksi || '').trim();
+  const alreadyContainsVerse = reflectionText.includes('(TB)') || reflectionText.includes('"');
+
+  if (vRef && !hasStoredText && !alreadyContainsVerse && !vRef.includes('&')) {
     const fetchedText = await DG.fetchVerseFromInternet(vRef);
     if (fetchedText) {
       DG.applyReflectionToUI(activeItem, sourceLabel, fetchedText);
