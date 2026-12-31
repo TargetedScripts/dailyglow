@@ -1,7 +1,8 @@
 /*
  * File: js/habits.js
- * Fungsi: Render Daily Habits, animasi gelombang air SVG, serta modal Manage/Delete/Add Habit
- * Terhubung ke: index.html, css/habits.css, js/config.js, js/track.js
+ * Fungsi: Render Daily Habits, animasi gelombang air SVG, modal Manage/Delete/Add Habit,
+ *         serta sinkronisasi otomatis ke Cloud Firestore (dailyglow_users/{uid})
+ * Terhubung ke: index.html, css/habits.css, js/config.js, js/firebase.js, js/track.js
  */
 
 DG.renderHabits = function () {
@@ -59,6 +60,7 @@ DG.updateHabit = function (id, delta, ev) {
   if (!h) return;
   h.count = Math.max(0, Math.min(h.target, h.count + delta));
   DG.save();
+  if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
   DG.renderHabits();
 };
 
@@ -84,6 +86,7 @@ DG.toggleHabit = function (id) {
   if (!h) return;
   h.hidden = !h.hidden;
   DG.save();
+  if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
   DG.renderHabits();
   DG.renderManageList();
 };
@@ -91,6 +94,7 @@ DG.toggleHabit = function (id) {
 DG.deleteHabit = function (id) {
   DG.state.habits = DG.state.habits.filter((x) => x.id !== id);
   DG.save();
+  if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
   DG.renderHabits();
   DG.renderManageList();
 };
@@ -148,6 +152,7 @@ DG.initHabits = function () {
       hidden: false
     });
     DG.save();
+    if (typeof DG.syncHabitsToCloud === 'function') DG.syncHabitsToCloud();
     DG.renderHabits();
     DG.renderManageList();
     e.target.reset();
