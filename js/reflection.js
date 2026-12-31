@@ -1,7 +1,7 @@
 /*
  * File: js/reflection.js
  * Fungsi: Tarik Daily Reflection hari ini dari Firestore myifgfpalmy (Pacific/Auckland)
- *         dengan fallback query field tanggal dan ambil teks ayat dari internet jika kosong
+ *         dan ambil teks ayat lengkap (Scripture) dari internet jika kosong
  * Terhubung ke: index.html, js/config.js, js/firebase.js
  */
 
@@ -104,11 +104,12 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   const item = data || DG.SAMPLE_REFLECTION;
   const iso = item.dateKey || item.date || item.reflection_date || item.devotion_date || DG.getAucklandTodayIso();
 
+  const dateEl = document.getElementById('reflectionDateBadge') || document.getElementById('refDate');
   const titleEl = document.getElementById('refTitle');
-  const verseEl = document.getElementById('refVerse') || document.getElementById('refScripture');
+  const verseRefEl = document.getElementById('refVerseRef') || document.getElementById('refVerse');
+  const verseTextEl = document.getElementById('refVerseText');
   const questionEl = document.getElementById('refQuestion');
   const bodyEl = document.getElementById('refBody');
-  const dateEl = document.getElementById('refDate');
 
   if (dateEl) {
     dateEl.textContent = `${DG.formatReflectionDate(iso)}${sourceLabel ? ` • ${sourceLabel}` : ''}`;
@@ -128,26 +129,17 @@ DG.applyReflectionToUI = function (data, sourceLabel, fetchedVerseText) {
   ).trim();
   const prayer = String(item.prayer || item.doa || '').trim();
 
-  if (verseEl) {
-    verseEl.textContent = v1Text ? `${vRef} — "${v1Text}"` : (vRef || '—');
-  }
-  if (questionEl) {
-    questionEl.textContent = question || '—';
-  }
+  if (verseRefEl) verseRefEl.textContent = vRef || '—';
+  if (verseTextEl) verseTextEl.textContent = v1Text ? `"${v1Text}"` : '';
+  if (questionEl) questionEl.textContent = question || '—';
 
   if (bodyEl) {
     const parts = [];
-    if (!verseEl && vRef) {
-      parts.push(`<p><strong>${DG.escHtml(vRef)}</strong>${v1Text ? ` — <em>"${DG.escHtml(v1Text)}"</em>` : ''}</p>`);
-    }
     if (v2Ref || v2Text) {
       parts.push(`<p><strong>${DG.escHtml(v2Ref)}</strong>${v2Text ? ` <em>"${DG.escHtml(v2Text)}"</em>` : ''}</p>`);
     }
     if (reflection) {
       parts.push(`<p style="white-space:pre-line;">${DG.escHtml(reflection)}</p>`);
-    }
-    if (!questionEl && question) {
-      parts.push(`<p><strong>💭 Pertanyaan Refleksi:</strong> ${DG.escHtml(question)}</p>`);
     }
     if (yearReading) {
       parts.push(`<p style="font-size:12.5px;opacity:0.85;"><strong>📖 Bacaan Alkitab 1 Tahun:</strong> ${DG.escHtml(yearReading)}</p>`);
