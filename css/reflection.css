@@ -1,6 +1,6 @@
 /*
  * File: css/reflection.css
- * Fungsi: Styling kartu Daily Reflection (ukuran font mengisi box) DailyGlow
+ * Fungsi: Styling kartu Daily Reflection ringkas (1/2 size) & pop-up modal baca lengkap
  * Terhubung ke: index.html, css/base.css, js/reflection.js
  */
 
@@ -9,13 +9,19 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.reflection-card:active {
+  transform: scale(0.99);
 }
 
 .ref-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   flex-shrink: 0;
 }
 
@@ -41,38 +47,30 @@
   color: var(--teal);
 }
 
-.ref-scroll {
+.ref-preview {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  padding-right: 4px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-}
-
-.ref-kicker {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--coral);
-  letter-spacing: 0.06em;
+  gap: 6px;
+  overflow: hidden;
 }
 
 .ref-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.2;
   color: var(--teal-dark);
 }
 
 .scripture-box {
-  padding: 12px;
-  border-radius: 14px;
+  padding: 8px 10px;
+  border-radius: 12px;
   background: var(--cream-soft);
   border: 1px solid var(--amber);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .sc-label {
@@ -84,34 +82,47 @@
 .sc-ref {
   font-weight: 800;
   margin-top: 2px;
+  color: var(--teal-dark);
 }
 
 .sc-text {
   font-style: italic;
   color: var(--teal);
-  margin-top: 2px;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+
+.sc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ref-tap-hint {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--teal);
+  text-align: right;
+  opacity: 0.85;
 }
 
 .ref-body p {
   margin: 0 0 10px;
   font-size: 14px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--teal-dark);
 }
 
-.question-box {
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--teal-soft);
-  border: 1px solid rgba(0, 125, 146, 0.25);
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--teal-dark);
+.ref-modal-box {
+  max-width: 600px;
+  width: 92vw;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.q-label {
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--teal);
-  margin-bottom: 3px;
+.ref-modal-scroll {
+  overflow-y: auto;
+  padding-right: 4px;
 }
