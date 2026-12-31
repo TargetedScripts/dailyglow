@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DailyGlow" />
-  <title>DailyGlow</title>
   <link rel="apple-touch-icon" href="./assets/icon-512.png" />
+  <title>DailyGlow</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/login.css" />
@@ -44,7 +44,7 @@
     </div>
   </div>
 
-  <!-- MAIN DASHBOARD (MODEL 01 LOCKED) -->
+  <!-- MAIN DASHBOARD -->
   <div id="appScreen" class="app hidden">
     <header>
       <div>
@@ -96,7 +96,8 @@
           </div>
         </div>
 
-        <div class="card reflection-card">
+        <!-- DAILY REFLECTION (1/2 SIZE — TAP TO OPEN MODAL) -->
+        <div id="reflectionCard" class="card reflection-card" role="button" tabindex="0" title="Tap to read full reflection">
           <div class="ref-header">
             <div class="ref-header-left">
               <span class="ref-badge">DAILY REFLECTION</span>
@@ -104,16 +105,25 @@
             </div>
             <span id="reflectionDateBadge" class="ref-date">31 Dec 2026</span>
           </div>
-          <div class="ref-scroll">
-            <div id="refKicker" class="ref-kicker"></div>
+          <div class="ref-preview">
             <h2 id="refTitle" class="ref-title"></h2>
             <div class="scripture-box">
               <div class="sc-label">SCRIPTURE</div>
               <div id="refVerseRef" class="sc-ref"></div>
-              <div id="refVerseText" class="sc-text"></div>
+              <div id="refVersePreview" class="sc-text sc-clamp"></div>
             </div>
-            <div id="refBody" class="ref-body"></div>
+            <div class="ref-tap-hint">Tap to read full reflection →</div>
           </div>
+        </div>
+
+        <!-- LIVE HABIT TREE (1/2 SIZE DI BAWAH REFLECTION) -->
+        <div id="mainTreeCard" class="card main-tree-card" role="button" tabindex="0" title="Tap to open 1-Year Habit Tracker">
+          <div class="main-tree-head">
+            <span class="main-tree-badge">HABIT TREE</span>
+            <span id="mainTreeCounter" class="main-tree-counter">Day 1 / 365 • 0 Grown</span>
+          </div>
+          <svg id="mainTreeSvg" viewBox="0 0 240 210" class="main-tree-svg"></svg>
+          <div id="mainTreeLegend" class="main-tree-legend">0 fallen leaves</div>
         </div>
       </section>
 
@@ -141,6 +151,28 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- DAILY REFLECTION POP-UP MODAL -->
+  <div id="reflectionModal" class="modal-bg">
+    <div class="modal-box ref-modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="ref-badge">DAILY REFLECTION</span>
+          <span id="refModalDate" class="ref-date" style="margin-left:8px;">31 Dec 2026</span>
+        </div>
+        <button class="modal-close" data-close="reflectionModal">✕</button>
+      </div>
+      <div class="ref-modal-scroll">
+        <h2 id="refModalTitle" class="ref-title" style="margin-bottom:10px;"></h2>
+        <div class="scripture-box" style="margin-bottom:12px;">
+          <div class="sc-label">SCRIPTURE</div>
+          <div id="refModalVerseRef" class="sc-ref"></div>
+          <div id="refModalVerseText" class="sc-text"></div>
+        </div>
+        <div id="refModalBody" class="ref-body"></div>
+      </div>
+    </div>
   </div>
 
   <!-- MANAGE & ADD HABITS MODAL -->
@@ -183,13 +215,13 @@
       <div class="modal-head">
         <div>
           <h3>1-Year Habit Tracker</h3>
-          <p class="modal-sub">Every completed habit grows leaves on your tree and fills a box in your 365-day grid.</p>
+          <p class="modal-sub">Every completed habit grows leaves on your tree and fills a box in your 365-day grid. Missed habits drop leaves to the ground.</p>
         </div>
         <button class="modal-close" data-close="trackModal">✕</button>
       </div>
       <div class="track-layout">
         <div class="tree-panel">
-          <svg id="treeSvg" viewBox="0 0 240 240" width="100%" height="200"></svg>
+          <svg id="treeSvg" viewBox="0 0 240 210" width="100%" height="210"></svg>
           <div id="treeCounter" class="tree-counter">Day 1 / 365 • 0 Leaves</div>
         </div>
         <div class="grid-panel">
