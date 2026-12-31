@@ -1,8 +1,62 @@
 /*
  * File: css/track.css
- * Fungsi: Styling modal + Track (SVG Growing Tree & grid 365 hari) DailyGlow
+ * Fungsi: Styling kartu Pohon Habit di main dashboard & modal + Track (SVG Tree + grid 365 hari)
  * Terhubung ke: index.html, css/base.css, js/track.js
  */
+
+.main-tree-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--cream-soft);
+  border: 1px solid var(--amber);
+  cursor: pointer;
+  padding: 10px 12px;
+  transition: transform 0.15s ease;
+}
+
+.main-tree-card:active {
+  transform: scale(0.99);
+}
+
+.main-tree-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.main-tree-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--teal);
+  color: #FFFFFF;
+}
+
+.main-tree-counter {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--teal-dark);
+}
+
+.main-tree-svg {
+  width: 100%;
+  max-height: 155px;
+  flex: 1;
+}
+
+.main-tree-legend {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--coral);
+  flex-shrink: 0;
+}
 
 .track-layout {
   display: grid;
